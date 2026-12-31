@@ -49,9 +49,11 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* Language: both show without JavaScript; site.js sets data-lang and hides the other. */
-html[data-lang="en"] [data-l="tr"],
-html[data-lang="tr"] [data-l="en"] {
+/* Language: all show without JavaScript; site.js sets data-lang and hides the others. */
+html[data-lang="en"] [data-l]:not([data-l="en"]),
+html[data-lang="tr"] [data-l]:not([data-l="tr"]),
+html[data-lang="de"] [data-l]:not([data-l="de"]),
+html[data-lang="es"] [data-l]:not([data-l="es"]) {
   display: none !important;
 }
 
@@ -255,7 +257,7 @@ a {
   margin-top: 12px;
 }
 
-/* Labels the English and Turkish halves when both show, that is without JavaScript. */
+/* Labels each language's part when all show, that is without JavaScript. */
 html[data-lang] .tag {
   display: none;
 }
