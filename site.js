@@ -16,14 +16,15 @@
   function setLanguage(lang, remember) {
     root.dataset.lang = lang;
     root.lang = lang;
-    const title = lang === "tr" ? root.dataset.titleTr : root.dataset.titleEn;
+    const suffix = lang.charAt(0).toUpperCase() + lang.slice(1);
+    const title = root.dataset[`title${suffix}`];
     if (title) document.title = title;
-    // Text that cannot hold both languages side by side: menu options and placeholders.
+    // Text that cannot hold the languages side by side: menu options and placeholders.
     document.querySelectorAll("option[data-en]").forEach((option) => {
       option.textContent = option.dataset[lang];
     });
     document.querySelectorAll("[data-placeholder-en]").forEach((field) => {
-      field.placeholder = lang === "tr" ? field.dataset.placeholderTr : field.dataset.placeholderEn;
+      field.placeholder = field.dataset[`placeholder${suffix}`];
     });
     document.querySelectorAll(".lang-switch button").forEach((button) => {
       button.setAttribute("aria-pressed", String(button.dataset.setLang === lang));
@@ -37,8 +38,9 @@
     }
   }
 
-  // Turkish for Turkish browsers, English otherwise, unless the visitor picked one.
-  const browserLanguage = (navigator.language || "").toLowerCase().startsWith("tr") ? "tr" : "en";
+  // Turkish, German or Spanish for browsers in those languages, English otherwise, unless the visitor picked one.
+  const navigatorLanguage = (navigator.language || "").toLowerCase();
+  const browserLanguage = ["tr", "de", "es"].find((lang) => navigatorLanguage.startsWith(lang)) || "en";
   setLanguage(savedLanguage() || browserLanguage, false);
 
   document.addEventListener("DOMContentLoaded", () => {
@@ -64,9 +66,12 @@
       const topic = form.elements.topic.selectedOptions[0];
       const topicName = topic.dataset[lang] || topic.textContent.trim();
       const message = form.elements.message.value.trim();
-      const details = lang === "tr"
-        ? "\n\n---\niPhone modeli:\niOS sürümü:\nOlvayo sürümü:"
-        : "\n\n---\niPhone model:\niOS version:\nOlvayo version:";
+      const details = {
+        en: "\n\n---\niPhone model:\niOS version:\nOlvayo version:",
+        tr: "\n\n---\niPhone modeli:\niOS sürümü:\nOlvayo sürümü:",
+        de: "\n\n---\niPhone-Modell:\niOS-Version:\nOlvayo-Version:",
+        es: "\n\n---\nModelo de iPhone:\nVersión de iOS:\nVersión de Olvayo:"
+      }[lang];
 
       const subject = encodeURIComponent(`Olvayo · ${topicName}`);
       const body = encodeURIComponent(message + details);
